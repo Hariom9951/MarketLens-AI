@@ -38,7 +38,7 @@ An educational, end-to-end financial analytics, leakage-free machine learning, e
 - [Installation & Usage](#installation--usage)
 - [Deployment](#deployment)
 - [Developer & Maintainer](#developer--maintainer)
-- [License & Acknowledgements](#license--acknowledgements)
+- [License](#license)
 
 ---
 
@@ -332,22 +332,24 @@ docker run --rm -p 10000:10000 -e PORT=10000 --memory=512m ghcr.io/hariom9951/ma
 
 ---
 
-## Developer & Maintainer
+### Developer & Maintainer
 
-**Hariom Yadav**  
-AI/ML Engineering | Software Development | Financial Analytics  
-GitHub: [https://github.com/Hariom9951](https://github.com/Hariom9951)
+**Hariom Yadav**
 
-**Verified Engineering & Maintenance Scope:** Designed and implemented the modular `data/`, `ml/`, `analytics/`, and `research_assistant/` pipelines; engineered leakage-free chronological evaluation, validation-calibrated uncertainty intervals, and explainability diagnostics; redesigned the 9-page React UI; optimized the single-container Docker image for 512 MB RAM; and maintains the GitHub Actions CI/CD, GHCR container releases, and Render deployment.
+AI/ML Engineering | Software Development | Financial Analytics
+
+- GitHub: https://github.com/Hariom9951
+- Project: https://github.com/Hariom9951/MarketLens-AI
+- Live Demo: https://marketlens-ai-pewu.onrender.com/
+
+**Engineering & Maintenance Responsibilities:** Designed and implemented the modular `data/`, `ml/`, `analytics/`, and `research_assistant/` pipelines; engineered leakage-free chronological evaluation, validation-calibrated uncertainty intervals, and explainability diagnostics; redesigned the 9-page React UI; optimized the single-container Docker image for 512 MB RAM; and maintains the GitHub Actions CI/CD, GHCR releases, and Render deployment (building on retained open-source foundations documented in [CONTRIBUTIONS.md](CONTRIBUTIONS.md)).
 
 ---
 
-## License & Acknowledgements
+### License
 
 MarketLens AI is distributed under the MIT License.
 
 Copyright © 2026 Hariom Yadav — Original contributions and extensions.
 
-MarketLens AI incorporates and extends MIT-licensed open-source foundations from [`SrigadaAkshayKumar/stock`](https://github.com/SrigadaAkshayKumar/stock) (Copyright © 2025 Srigada Akshay Kumar). All original copyright notices and a clear breakdown distinguishing inherited components from original engineering contributions are preserved in [LICENSE](LICENSE) and [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
-
-See [LICENSE](LICENSE) for complete licensing terms.
+All applicable upstream copyright notices and acknowledgements are documented in [LICENSE](LICENSE) and [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
