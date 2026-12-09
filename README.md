@@ -1,5 +1,9 @@
 # MarketLens AI — Explainable Financial Forecasting & Market Intelligence Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://marketlens-ai-pewu.onrender.com/)
+
+**Live Application:** [https://marketlens-ai-pewu.onrender.com/](https://marketlens-ai-pewu.onrender.com/) *(Render free-tier hosting may experience cold starts after inactivity).*
+
 **MarketLens AI** is an educational, full-stack financial analytics, machine learning forecasting, explainable AI, and document-grounded research assistant platform engineered for **Indian (NSE/BSE, NIFTY 50, SENSEX) and international (S&P 500, AAPL, MSFT) markets**—designed to operate completely free without paid API keys, GPUs, or commercial databases under a **512 MB RAM** deployment budget.
 
 > **Upstream Attribution:** Developed and extended by **Hariom** from the MIT-licensed open-source baseline [`SrigadaAkshayKumar/stock`](https://github.com/SrigadaAkshayKumar/stock) (Copyright © 2025 Srigada Akshay Kumar). See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for a clear breakdown of retained vs. original engineering work, and [LICENSE](LICENSE) for full license terms.
@@ -135,7 +139,7 @@ docker compose up --build
 
 ```bash
 # Lint & Python unit / API / data-leakage / resource tests (19/19 passed)
-ruff check data ml analytics research_assistant backend/app.py backend/core backend/routes backend/repositories backend/services backend\utils scripts tests
+ruff check data ml analytics research_assistant backend/app.py backend/core backend/routes backend/repositories backend/services backend/utils scripts tests
 pytest -v tests
 
 # Frontend build & Jest test
@@ -146,17 +150,20 @@ Measured local server footprint (`WorkingSetSize` across 7 symbols + FTS5/TF-IDF
 
 ---
 
-## Deployment (GHCR + Render Free Web Service)
+## Deployment (GitHub Actions → GHCR → Render)
 
-1. Push the repository to `https://github.com/Hariom9951/MarketLens-AI.git` (`main` branch).
-2. `.github/workflows/ci.yml` runs lint, `pytest`, frontend Jest tests & build, a 512 MB Docker smoke test, and publishes `ghcr.io/hariom9951/marketlens-ai:latest` using `GITHUB_TOKEN`.
-3. Set the GHCR package visibility to **Public** and deploy it as an **Existing Image** on **Render Free Web Service** with health check `/health`.
-4. Full step-by-step instructions, free-tier constraints, optional `RENDER_DEPLOY_HOOK`, and optional GitHub Pages static fallback are documented in [DEPLOYMENT.md](DEPLOYMENT.md).
+**Live Demo:** [https://marketlens-ai-pewu.onrender.com/](https://marketlens-ai-pewu.onrender.com/) *(Render free-tier web services spin down after inactivity and may experience cold starts on initial requests).*
+
+1. **GitHub Repository (`main` branch):** `https://github.com/Hariom9951/MarketLens-AI.git`
+2. **GitHub Actions CI/CD (`.github/workflows/ci.yml`):** Runs `ruff` linting, `pytest` (19 unit, API, data-leakage, research QA, and resource tests), frontend Jest tests & production build, a `linux/amd64` Docker smoke test under `--memory=512m`, and publishes `ghcr.io/hariom9951/marketlens-ai:latest` (plus `sha-<commit>`) using `GITHUB_TOKEN`.
+3. **GitHub Container Registry (GHCR):** Public container image `ghcr.io/hariom9951/marketlens-ai:latest`.
+4. **Render Free Web Service:** Pulls the public GHCR image directly, binds to `0.0.0.0:$PORT`, passes `/health` readiness checks, and serves both the React SPA and Flask REST APIs from a single container.
+5. Full setup details, free-tier constraints, optional `RENDER_DEPLOY_HOOK`, and optional GitHub Pages static fallback are documented in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ### Status Matrix
 - **Implemented & Locally Verified:** Modular Python backend & data pipeline (21 instruments), 42 validation-calibrated ML artifacts, extractive QA research assistant, sentiment lab, 9-page React UI (`npm run build` + `npm test`), `ruff` + `pytest` suite, and local Flask HTTP smoke test (`179.76 MB` RSS).
-- **Configured for CI Verification (Pending GitHub Push):** `linux/amd64` Docker image build, `--memory=512m` container smoke test, GHCR publishing, and optional GitHub Pages static demo.
-- **Pending Live Deployment:** Public GHCR image visibility toggle and Render Free Web Service creation.
+- **CI-Verified & Published (GHCR):** Automated GitHub Actions checks, `linux/amd64` 512 MB Docker build & smoke test, and image publishing to `ghcr.io/hariom9951/marketlens-ai:latest`.
+- **Live Deployment (Render Free Tier):** Running at [https://marketlens-ai-pewu.onrender.com/](https://marketlens-ai-pewu.onrender.com/) (subject to Render free-tier cold starts after idle periods).
 
 ---
 
