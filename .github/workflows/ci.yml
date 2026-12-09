@@ -1,0 +1,155 @@
+name: CI/CD — MarketLens AI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-lint:
+    name: Lint, Unit, API & Leakage Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install Python dev dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run Ruff lint checks
+        run: ruff check data ml analytics research_assistant backend/app.py backend/core backend/routes backend/repositories backend/services backend/utils scripts tests
+
+      - name: Run pytest suite (unit, API, leakage, research QA, resources)
+        run: python -m pytest -v tests
+
+  frontend-build-and-test:
+    name: Build & Test React Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Node dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run frontend unit tests
+        run: CI=true npm test -- --watchAll=false
+
+      - name: Build production React bundle
+        run: CI=true GENERATE_SOURCEMAP=false npm run build
+
+  docker-smoke-test:
+    name: Docker Build & 512 MB Smoke Test
+    runs-on: ubuntu-latest
+    needs: [test-and-lint, frontend-build-and-test]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build linux/amd64 production image locally
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: marketlens-ai:ci-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run container smoke test under 512 MB RAM limit
+        run: |
+          docker run -d --name ml-smoke --memory=512m --memory-swap=512m -p 10000:10000 -e PORT=10000 marketlens-ai:ci-test
+          trap "docker logs ml-smoke; docker rm -f ml-smoke" EXIT
+          for i in $(seq 1 25); do
+            if curl -fsS http://127.0.0.1:10000/health; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:10000/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:10000/ | grep -qi 'MarketLens AI'
+          curl -fsS http://127.0.0.1:10000/api/stocks | grep -q 'NIFTY50'
+          curl -fsS "http://127.0.0.1:10000/api/forecast?symbol=TCS&horizon=5" | grep -q 'predicted_price'
+          curl -fsS "http://127.0.0.1:10000/api/explainability?symbol=TCS&horizon=5" | grep -q 'global_importance'
+          curl -fsS "http://127.0.0.1:10000/api/sentiment?symbol=TCS" | grep -q 'sentiment_summary'
+          curl -fsS -X POST http://127.0.0.1:10000/api/research -H "Content-Type: application/json" -d '{"question":"What is RSI-14?","symbol":"TCS"}' | grep -q 'extractive_qa'
+          docker stats --no-stream ml-smoke
+
+  publish-ghcr:
+    name: Publish to GitHub Container Registry (GHCR)
+    runs-on: ubuntu-latest
+    needs: [docker-smoke-test]
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute lowercase GHCR image name
+        id: repo
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "image=ghcr.io/${OWNER_LOWER}/marketlens-ai" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract image metadata & OCI labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.repo.outputs.image }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+
+      - name: Build and push linux/amd64 image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Trigger optional Render deploy hook (if configured)
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK" >/dev/null
+            echo "Render deploy hook triggered."
+          else
+            echo "RENDER_DEPLOY_HOOK secret not set; skipping automatic Render trigger."
+          fi

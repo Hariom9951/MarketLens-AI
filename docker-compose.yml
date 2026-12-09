@@ -1,0 +1,15 @@
+services:
+  marketlens-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-10000}:10000"
+    environment:
+      APP_ENV: production
+      PORT: 10000
+      LIVE_MARKET_DATA: "false"
+      CACHE_ENABLED: "true"
+      LOG_LEVEL: INFO
+    mem_limit: 512m
+    restart: unless-stopped

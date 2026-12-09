@@ -1,0 +1,55 @@
+name: Static Demo — GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - frontend/**
+      - models/evaluation_report.json
+      - .github/workflows/pages.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements-runtime.txt
+
+      - name: Export precomputed static_demo.json for offline fallback
+        run: python scripts/export_static_demo.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build static React bundle
+        working-directory: frontend
+        run: |
+          npm ci --legacy-peer-deps
+          CI=true GENERATE_SOURCEMAP=false npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/build
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

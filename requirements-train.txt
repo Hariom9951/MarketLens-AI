@@ -1,0 +1,6 @@
+# MarketLens AI — Offline ML Training, Data Ingestion & Explainability Dependencies
+-r requirements-runtime.txt
+yfinance==0.2.65
+xgboost>=2.1.0
+lightgbm>=4.5.0
+shap>=0.46.0

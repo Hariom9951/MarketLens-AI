@@ -1,0 +1,15 @@
+{
+  "short_name": "MarketLens AI",
+  "name": "MarketLens AI — Explainable Financial Forecasting",
+  "icons": [
+    {
+      "src": "icon.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#080d19",
+  "background_color": "#080d19"
+}
