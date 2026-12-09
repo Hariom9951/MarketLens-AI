@@ -519,3 +519,8 @@ Thumbs.db
 
 # Local development database, vector data and generated reports
 backend/storage/
+
+# Track bundled MarketLens AI SQLite dataset and compact pre-trained ML artifacts
+!data/marketlens.db
+!models/artifacts/
+!models/artifacts/*.joblib
