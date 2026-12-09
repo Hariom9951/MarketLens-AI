@@ -29,7 +29,7 @@ An educational, end-to-end financial analytics, leakage-free machine learning, e
 - [Project Overview](#project-overview)
 - [Project Highlights](#project-highlights)
 - [Core Features](#core-features)
-- [Original Engineering Contributions](#original-engineering-contributions)
+- [Engineering & Technical Highlights](#engineering--technical-highlights)
 - [System Architecture](#system-architecture)
 - [Machine Learning Results](#machine-learning-results)
 - [Technology Stack](#technology-stack)
@@ -38,7 +38,7 @@ An educational, end-to-end financial analytics, leakage-free machine learning, e
 - [Installation & Usage](#installation--usage)
 - [Deployment](#deployment)
 - [Developer & Maintainer](#developer--maintainer)
-- [Copyright & License](#copyright--license)
+- [License & Acknowledgements](#license--acknowledgements)
 
 ---
 
@@ -88,9 +88,9 @@ Short-horizon financial forecasting is a classic high-noise, non-stationary time
 
 ---
 
-## Original Engineering Contributions
+## Engineering & Technical Highlights
 
-MarketLens AI extends the MIT-licensed open-source baseline [`SrigadaAkshayKumar/stock`](https://github.com/SrigadaAkshayKumar/stock) (retained foundations: base React/Plotly/Flask setup, rate-limiting/logging/job-queue scaffolding, ReportLab 14-section PDF report structure, 15 equity snapshots, and 4 starter markdown profiles). All original engineering contributions by **Hariom Yadav** are tracked in [CONTRIBUTIONS.md](CONTRIBUTIONS.md):
+MarketLens AI combines modular financial data engineering, explainable machine learning, intelligent document retrieval, interactive analytics and automated cloud deployment into a unified financial research platform maintained and extended by Hariom Yadav.
 
 | Area | Original Contributions in MarketLens AI |
 |---|---|
@@ -342,12 +342,12 @@ GitHub: [https://github.com/Hariom9951](https://github.com/Hariom9951)
 
 ---
 
-## Copyright & License
+## License & Acknowledgements
 
 MarketLens AI is distributed under the MIT License.
 
-Copyright (c) 2026 Hariom Yadav — original contributions and extensions.
+Copyright © 2026 Hariom Yadav — Original contributions and extensions.
 
-MarketLens AI incorporates and extends MIT-licensed open-source software. Original copyright notices and upstream attribution are preserved in the [LICENSE](LICENSE) and [CONTRIBUTIONS.md](CONTRIBUTIONS.md) files.
+MarketLens AI incorporates and extends MIT-licensed open-source foundations from [`SrigadaAkshayKumar/stock`](https://github.com/SrigadaAkshayKumar/stock) (Copyright © 2025 Srigada Akshay Kumar). All original copyright notices and a clear breakdown distinguishing inherited components from original engineering contributions are preserved in [LICENSE](LICENSE) and [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
 See [LICENSE](LICENSE) for complete licensing terms.
