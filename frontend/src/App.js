@@ -29,7 +29,7 @@ export default function App() {
     <ErrorBoundary>
       <ThemeProvider>
         <ThemeBodySync />
-        <Router>
+        <Router basename={process.env.PUBLIC_URL || "/"}>
           <Layout>
             <Suspense fallback={<LoadingState label="Loading analytics workspace..." />}>
               <Routes>

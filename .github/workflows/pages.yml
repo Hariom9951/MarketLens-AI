@@ -2,12 +2,6 @@ name: Static Demo — GitHub Pages
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
-    paths:
-      - frontend/**
-      - models/evaluation_report.json
-      - .github/workflows/pages.yml
 
 permissions:
   contents: read
@@ -22,6 +16,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
 
       - uses: actions/setup-python@v5
         with:
@@ -41,13 +38,14 @@ jobs:
 
       - name: Build static React bundle
         working-directory: frontend
+        env:
+          PUBLIC_URL: ${{ steps.pages.outputs.base_path }}
+          CI: "true"
+          GENERATE_SOURCEMAP: "false"
         run: |
           npm ci --legacy-peer-deps
-          CI=true GENERATE_SOURCEMAP=false npm run build
-
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+          npm run build
+          cp build/index.html build/404.html
 
       - uses: actions/upload-pages-artifact@v3
         with:
